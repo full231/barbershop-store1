@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BarberShop Store — Produtos &amp; Estilo</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #222733;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --success: #10b981;
+      --danger: #ef4444;
+      --border: #2d3343;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .demo-banner {
+      background: #451a03;
+      color: #fde68a;
+      border-bottom: 1px solid #92400e;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      text-align: center;
+      display: none;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 17, 21, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand span.badge {
+      font-size: 0.72rem;
+      background: var(--surface-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .cart-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      transition: background 0.15s;
+    }
+
+    .cart-btn:hover { background: var(--accent-hover); }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d222d 0%, #13161c 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 { font-size: 1.65rem; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 0.96rem; max-width: 640px; }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .status-box {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-cat {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .card-title { font-size: 1.05rem; font-weight: 600; margin-top: 2px; }
+
+    .card-stock {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .card-stock.low { color: #fbbf24; }
+    .card-stock.out { color: var(--danger); font-weight: 600; }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .price { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+
+    .add-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .add-btn:hover:not(:disabled) {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .add-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Drawer Carrinho */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      justify-content: flex-end;
+      z-index: 40;
+    }
+
+    .overlay.open { display: flex; }
+
+    .drawer {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .coupon-row {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    input, button.primary-btn {
+      font-family: inherit;
+    }
+
+    input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .secondary-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .summary {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 12px 0;
+      font-size: 0.92rem;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: var(--success);
+      color: #052e16;
+      border: none;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .msg {
+      font-size: 0.85rem;
+      margin-top: 6px;
+    }
+
+    .msg.ok { color: var(--success); }
+    .msg.err { color: var(--danger); }
+
+    /* Modal Checkout */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="demoBanner" class="demo-banner">
+    Modo demonstração ativo: API local/remota não alcançada. Exibindo catálogo de exemplo.
+  </div>
+
+  <header>
+    <div class="brand">
+      <span>BarberShop Store</span>
+      <span class="badge">API INTEGRADA</span>
+    </div>
+    <button class="cart-btn" id="openCartBtn">
+      Carrinho (<span id="cartCount">0</span>)
+    </button>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Linha Profissional para Barba &amp; Cabelo</h1>
+      <p>Produtos selecionados com estoque sincronizado em tempo real e validação de cupom no servidor.</p>
+    </section>
+
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-cat="Todos">Todos</button>
+      <button class="filter-btn" data-cat="Barba">Barba</button>
+      <button class="filter-btn" data-cat="Cabelo">Cabelo</button>
+      <button class="filter-btn" data-cat="Acessórios">Acessórios</button>
+      <button class="filter-btn" data-cat="Kits">Kits</button>
+    </div>
+
+    <div id="statusBox" class="status-box">
+      <div class="spinner"></div>
+      <p>Carregando produtos...</p>
+    </div>
+
+    <div class="grid" id="productGrid" style="display: none;"></div>
+  </main>
+
+  <!-- Carrinho -->
+  <div class="overlay" id="cartOverlay">
+    <aside class="drawer">
+      <div class="drawer-header">
+        <h2>Seu Carrinho</h2>
+        <button class="close-btn" id="closeCartBtn" aria-label="Fechar">&times;</button>
+      </div>
+
+      <div id="cartItems"></div>
+
+      <div class="coupon-row">
+        <input type="text" id="couponInput" placeholder="Cupom (ex: BARBA10)" />
+        <button class="secondary-btn" id="applyCouponBtn">Aplicar</button>
+      </div>
+      <div id="couponMsg" class="msg"></div>
+
+      <div class="summary">
+        <div class="summary-line">
+          <span>Subtotal</span>
+          <span id="subtotalText">R$ 0,00</span>
+        </div>
+        <div class="summary-line">
+          <span>Desconto (<span id="discountPctText">0</span>%)</span>
+          <span id="discountText">- R$ 0,00</span>
+        </div>
+        <div class="summary-total">
+          <span>Total</span>
+          <span id="totalText">R$ 0,00</span>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="checkoutOpenBtn" disabled>Finalizar Pedido</button>
+    </aside>
+  </div>
+
+  <!-- Modal de Checkout -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal">
+      <div class="drawer-header">
+        <h3>Dados para o Pedido</h3>
+        <button class="close-btn" id="closeCheckoutBtn" aria-label="Fechar">&times;</button>
+      </div>
+
+      <form id="checkoutForm">
+        <div class="form-group">
+          <label for="cliNome">Nome completo</label>
+          <input type="text" id="cliNome" required placeholder="Ex: João Silva" />
+        </div>
+        <div class="form-group">
+          <label for="cliEmail">E-mail</label>
+          <input type="email" id="cliEmail" required placeholder="joao@email.com" />
+        </div>
+        <div class="form-group">
+          <label for="cliTelefone">Telefone / WhatsApp</label>
+          <input type="tel" id="cliTelefone" required placeholder="(83) 99999-9999" />
+        </div>
+
+        <div class="summary-total" style="margin: 14px 0;">
+          <span>Total a pagar:</span>
+          <span id="modalTotalText">R$ 0,00</span>
+        </div>
+
+        <button type="submit" class="primary-btn" id="submitOrderBtn">Confirmar Pedido</button>
+        <div id="orderMsg" class="msg"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://barbershop-store1.onrender.com/api';
+
+    const FALLBACK_PRODUCTS = [
+      { id: 1, nome: 'Óleo para Barba Wood & Spice 30ml', categoria: 'Barba', preco: 49.90, estoque: 25 },
+      { id: 2, nome: 'Balm Hidratante Pós-Barba 100g', categoria: 'Barba', preco: 44.90, estoque: 30 },
+      { id: 3, nome: 'Pomada Modeladora Efeito Matte 85g', categoria: 'Cabelo', preco: 39.90, estoque: 40 },
+      { id: 4, nome: 'Shampoo Anticaspa Mentolado 250ml', categoria: 'Cabelo', preco: 34.90, estoque: 20 },
+      { id: 5, nome: 'Pente de Madeira Antiestático', categoria: 'Acessórios', preco: 24.90, estoque: 50 },
+      { id: 6, nome: 'Navalhete Profissional Aço Inox', categoria: 'Acessórios', preco: 59.90, estoque: 15 },
+      { id: 7, nome: 'Kit Completo Barba de Respeito', categoria: 'Kits', preco: 119.90, estoque: 12 },
+      { id: 8, nome: 'Kit Mestre Barber (Cabelo + Barba)', categoria: 'Kits', preco: 149.90, estoque: 10 }
+    ];
+
+    let products = [];
+    let selectedCategory = 'Todos';
+    let cart = []; // { produto_id, nome, preco, estoque, quantidade }
+    let appliedCoupon = null; // { codigo, percentual_desconto }
+    let isDemoMode = false;
+
+    const formatBRL = (val) =>
+      Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    async function loadProducts() {
+      const statusBox = document.getElementById('statusBox');
+      const grid = document.getElementById('productGrid');
+      const banner = document.getElementById('demoBanner');
+
+      statusBox.style.display = 'block';
+      grid.style.display = 'none';
+
+      try {
+        const res = await fetch(`${API_URL}/produtos`);
+        if (!res.ok) throw new Error('Falha na resposta da API');
+        const data = await res.json();
+        products = Array.isArray(data) ? data : [];
+        isDemoMode = false;
+        banner.style.display = 'none';
+      } catch (err) {
+        products = FALLBACK_PRODUCTS;
+        isDemoMode = true;
+        banner.style.display = 'block';
+      }
+
+      statusBox.style.display = 'none';
+      grid.style.display = 'grid';
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const filtered = selectedCategory === 'Todos'
+        ? products
+        : products.filter((p) => p.categoria === selectedCategory);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<p style="color: var(--muted);">Nenhum produto nesta categoria.</p>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((p) => {
+        const stock = Number(p.estoque ?? 0);
+        let stockClass = 'card-stock';
+        let stockLabel = `Estoque: ${stock} un.`;
+        if (stock <= 0) {
+          stockClass += ' out';
+          stockLabel = 'Esgotado';
+        } else if (stock <= 5) {
+          stockClass += ' low';
+          stockLabel = `Últimas ${stock} un.`;
+        }
+
+        return `
+          <article class="card">
+            <div>
+              <div class="card-cat">${p.categoria || 'Geral'}</div>
+              <h2 class="card-title">${p.nome}</h2>
+              <div class="${stockClass}">${stockLabel}</div>
+            </div>
+            <div class="card-footer">
+              <span class="price">${formatBRL(p.preco)}</span>
+              <button
+                class="add-btn"
+                data-id="${p.id}"
+                ${stock <= 0 ? 'disabled' : ''}
+              >
+                ${stock <= 0 ? 'Sem estoque' : 'Adicionar'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.add-btn').forEach((btn) => {
+        btn.addEventListener('click', () => addToCart(Number(btn.dataset.id)));
+      });
+    }
+
+    function addToCart(productId) {
+      const prod = products.find((p) => Number(p.id) === productId);
+      if (!prod) return;
+
+      const stock = Number(prod.estoque ?? 0);
+      const existing = cart.find((item) => item.produto_id === productId);
+      const currentQty = existing ? existing.quantidade : 0;
+
+      if (currentQty + 1 > stock) {
+        alert('Quantidade máxima em estoque atingida para este produto.');
+        return;
+      }
+
+      if (existing) {
+        existing.quantidade += 1;
+      } else {
+        cart.push({
+          produto_id: Number(prod.id),
+          nome: prod.nome,
+          preco: Number(prod.preco),
+          estoque: stock,
+          quantidade: 1
+        });
+      }
+
+      renderCart();
+    }
+
+    function changeQty(productId, delta) {
+      const idx = cart.findIndex((i) => i.produto_id === productId);
+      if (idx === -1) return;
+
+      const item = cart[idx];
+      const nextQty = item.quantidade + delta;
+
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
+      } else if (nextQty > item.estoque) {
+        alert('Estoque insuficiente para aumentar a quantidade.');
+        return;
+      } else {
+        item.quantidade = nextQty;
+      }
+
+      renderCart();
+    }
+
+    function getTotals() {
+      const subtotal = cart.reduce((acc, item) => acc + item.preco * item.quantidade, 0);
+      const pct = appliedCoupon ? Number(appliedCoupon.percentual_desconto || 0) : 0;
+      const discount = subtotal * (pct / 100);
+      const total = Math.max(0, subtotal - discount);
+      return { subtotal, pct, discount, total };
+    }
+
+    function renderCart() {
+      const cartItemsEl = document.getElementById('cartItems');
+      const countEl = document.getElementById('cartCount');
+      const checkoutBtn = document.getElementById('checkoutOpenBtn');
+
+      const totalUnits = cart.reduce((acc, i) => acc + i.quantidade, 0);
+      countEl.textContent = totalUnits;
+      checkoutBtn.disabled = cart.length === 0;
+
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = '<p style="color: var(--muted); padding: 16px 0;">Seu carrinho está vazio.</p>';
+      } else {
+        cartItemsEl.innerHTML = cart.map((item) => `
+          <div class="cart-item">
+            <div>
+              <div style="font-weight: 600;">${item.nome}</div>
+              <div style="color: var(--muted); font-size: 0.82rem;">
+                ${formatBRL(item.preco)} un. &bull; ${formatBRL(item.preco * item.quantidade)}
+              </div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty(${item.produto_id}, -1)">-</button>
+              <span>${item.quantidade}</span>
+              <button class="qty-btn" onclick="changeQty(${item.produto_id}, 1)">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const { subtotal, pct, discount, total } = getTotals();
+      document.getElementById('subtotalText').textContent = formatBRL(subtotal);
+      document.getElementById('discountPctText').textContent = pct;
+      document.getElementById('discountText').textContent = `- ${formatBRL(discount)}`;
+      document.getElementById('totalText').textContent = formatBRL(total);
+      document.getElementById('modalTotalText').textContent = formatBRL(total);
+    }
+
+    async function applyCoupon() {
+      const input = document.getElementById('couponInput');
+      const msg = document.getElementById('couponMsg');
+      const code = input.value.trim();
+
+      if (!code) {
+        appliedCoupon = null;
+        msg.textContent = 'Digite um código de cupom.';
+        msg.className = 'msg err';
+        renderCart();
+        return;
+      }
+
+      if (isDemoMode) {
+        if (code.toUpperCase() === 'BARBA10') {
+          appliedCoupon = { codigo: 'BARBA10', percentual_desconto: 10 };
+          msg.textContent = 'Cupom BARBA10 aplicado (10% de desconto - modo demo).';
+          msg.className = 'msg ok';
+        } else {
+          appliedCoupon = null;
+          msg.textContent = 'Cupom inválido no modo demonstração (use BARBA10).';
+          msg.className = 'msg err';
+        }
+        renderCart();
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}/cupons/validar`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ codigo: code })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.valido && data.cupom) {
+          appliedCoupon = data.cupom;
+          msg.textContent = `Cupom ${data.cupom.codigo} aplicado (${data.cupom.percentual_desconto}% OFF).`;
+          msg.className = 'msg ok';
+        } else {
+          appliedCoupon = null;
+          msg.textContent = data.mensagem || 'Cupom inválido.';
+          msg.className = 'msg err';
+        }
+      } catch (err) {
+        msg.textContent = 'Erro ao conectar com a API para validar cupom.';
+        msg.className = 'msg err';
+      }
+
+      renderCart();
+    }
+
+    async function handleCheckoutSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitOrderBtn');
+      const msg = document.getElementById('orderMsg');
+      msg.textContent = '';
+
+      const payload = {
+        cliente: {
+          nome: document.getElementById('cliNome').value.trim(),
+          email: document.getElementById('cliEmail').value.trim(),
+          telefone: document.getElementById('cliTelefone').value.trim()
+        },
+        itens: cart.map((i) => ({
+          produto_id: i.produto_id,
+          quantidade: i.quantidade
+        })),
+        cupom_codigo: appliedCoupon ? appliedCoupon.codigo : null
+      };
+
+      if (isDemoMode) {
+        const { total } = getTotals();
+        msg.textContent = `Pedido simulado confirmado! Total: ${formatBRL(total)} (ligue a API para gravar no banco).`;
+        msg.className = 'msg ok';
+        cart = [];
+        appliedCoupon = null;
+        document.getElementById('couponInput').value = '';
+        renderCart();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+
+      try {
+        const res = await fetch(`${API_URL}/pedidos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.erro || 'Não foi possível concluir o pedido.');
+        }
+
+        const orderNum = String(data.pedido_id || '').padStart(4, '0');
+        msg.textContent = `Pedido #${orderNum} confirmado! Total: ${formatBRL(data.total)}`;
+        msg.className = 'msg ok';
+
+        cart = [];
+        appliedCoupon = null;
+        document.getElementById('couponInput').value = '';
+        document.getElementById('checkoutForm').reset();
+        renderCart();
+        await loadProducts();
+      } catch (err) {
+        msg.textContent = err.message;
+        msg.className = 'msg err';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirmar Pedido';
+      }
+    }
+
+    // Eventos da interface
+    document.getElementById('filters').addEventListener('click', (e) => {
+      if (!e.target.classList.contains('filter-btn')) return;
+      document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+      e.target.classList.add('active');
+      selectedCategory = e.target.dataset.cat;
+      renderProducts();
+    });
+
+    document.getElementById('openCartBtn').addEventListener('click', () => {
+      document.getElementById('cartOverlay').classList.add('open');
+    });
+
+    document.getElementById('closeCartBtn').addEventListener('click', () => {
+      document.getElementById('cartOverlay').classList.remove('open');
+    });
+
+    document.getElementById('cartOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'cartOverlay') {
+        e.currentTarget.classList.remove('open');
+      }
+    });
+
+    document.getElementById('applyCouponBtn').addEventListener('click', applyCoupon);
+
+    document.getElementById('checkoutOpenBtn').addEventListener('click', () => {
+      document.getElementById('orderMsg').textContent = '';
+      document.getElementById('checkoutModal').classList.add('open');
+    });
+
+    document.getElementById('closeCheckoutBtn').addEventListener('click', () => {
+      document.getElementById('checkoutModal').classList.remove('open');
+    });
+
+    document.getElementById('checkoutForm').addEventListener('submit', handleCheckoutSubmit);
+
+    loadProducts();
+    renderCart();
+  </script>
+</body>
+</html>
